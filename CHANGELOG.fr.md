@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2af85f62262ffd5fcad5439e78673cfdfe4d4fac270611e06d64cd747ce2b524 -->
+<!-- phil-dev source-sha256=2dd31e88223060c19a34cb70f2d9dce2dc749197e8e284d79554910c74051db9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,18 @@ Tous les changements notables de `phil/checkin` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-15
 
-La prochaine version est la 0.1.1-alpha.
+### Ajouté
+
+- `Report\PassReport` : ce que sont devenues les passes de plusieurs jours — les jours où chaque passe est entrée,
+  dans le fuseau horaire de l'événement, les passes de chaque jour, combien sont entrées aucun jour, un, deux ou tous
+  les jours, celles entrées tous les jours et celles jamais entrées, et leurs admissions hors des jours du bilan ; de
+  1 à 31 jours.
+- `Contract\AdmissionHistory::admissionsOf()` : les admissions de titres d'accès relues dans l'ordre de leur lecture,
+  pour un bilan ; implémenté par `InMemoryCheckInLedger`.
+
+## 0.1.1-alpha - 2026-12-08
 
 ### Modifié
 
