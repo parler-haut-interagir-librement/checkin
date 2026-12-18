@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=ef7a2f3cbb427ea92feaa4ee06e0fa6b058c568a38dd7ab6aab88864d7f19d65 -->
+<!-- phil-dev source-sha256=7cccff77c5288a00c8556103746fec134ec48957acc5ba08e972d420a90e8e10 -->
 # phil/checkin
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/checkin/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/checkin)
 
 **L'enregistrement à l'entrée d'un événement ou d'un lieu : un code lu à une porte, décidé aussitôt, enregistré une
 fois, en ligne ou hors ligne.**
@@ -77,6 +79,8 @@ d'extension](doc/fr/extension-points.md).
 ## Prérequis
 
 PHP 8.5 ou plus récent, l'extension sodium et `psr/clock`.
+
+`phil/ddd` 0.1, sans cadre, donne aux erreurs du domaine le `DomainError` par lequel une application les attrape.
 
 ## Contribuer
 

@@ -23,6 +23,7 @@
     "require": {
         "php": ">=8.5",
         "ext-sodium": "*",
+        "phil/ddd": "^0.1@dev",
         "psr/clock": "^1.0",
         "symfony/uid": "^8.2"
     },
@@ -44,7 +45,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

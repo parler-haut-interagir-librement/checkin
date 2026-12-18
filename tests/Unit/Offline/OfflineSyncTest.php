@@ -12,6 +12,7 @@ use Phil\Checkin\CheckpointId;
 use Phil\Checkin\Contract\CheckInLedger;
 use Phil\Checkin\Credential;
 use Phil\Checkin\DeviceId;
+use Phil\Checkin\DeviceProfile;
 use Phil\Checkin\Direction;
 use Phil\Checkin\Exception\InvalidCheckin;
 use Phil\Checkin\Exception\LedgerContention;
@@ -101,6 +102,53 @@ final class OfflineSyncTest extends TestCase
         self::assertSame(1, $report->count(SyncStatus::Conflict));
         self::assertSame(ScanOutcome::Admitted, $ledger->all()[0]->conflict);
         self::assertSame(0, $ledger->attendance('T-1')->entries);
+    }
+
+    public function testTheReportHoldsTheCheckInsWrittenAndNotTheScansSent(): void
+    {
+        $ledger = new InMemoryCheckInLedger();
+        $sync = $this->sync($ledger);
+        $sync->apply($this->hall, DeviceId::of('door-2'), [$this->scan('a', 'T-1', -300, Direction::In, ScanOutcome::Admitted)]);
+
+        $report = $sync->apply($this->hall, $this->device, [
+            $this->scan('d', 'T-9', -200, Direction::In, ScanOutcome::Admitted),
+            $this->scan('c', 'T-2', -150, Direction::In, ScanOutcome::Admitted),
+            $this->scan('b', 'T-1', -120, Direction::In, ScanOutcome::Admitted),
+            $this->scan('c', 'T-1', -60, Direction::Out, ScanOutcome::CheckedOut),
+            $this->scan('a', 'T-1', -300, Direction::In, ScanOutcome::Admitted),
+            $this->scan('b', 'T-1', -120, Direction::In, ScanOutcome::Admitted),
+        ]);
+
+        self::assertSame(['a' => 'collision', 'd' => 'rejected', 'c' => 'recorded', 'b' => 'conflict'], array_column(\array_slice($report->toArray(), 0, 4), 'status', 'id'));
+        self::assertSame(['duplicate', 'collision'], array_column(\array_slice($report->toArray(), 4), 'status'));
+        self::assertSame([$ledger->all()[1], $ledger->all()[2]], $report->recorded());
+        self::assertSame(['T-2', 'T-1'], array_map(static fn (CheckIn $checkIn): string => $checkIn->credentialId, $report->recorded()));
+    }
+
+    public function testAKioskJournalIsRejectedWholeForAKioskDoesNotWorkOffline(): void
+    {
+        $ledger = new InMemoryCheckInLedger();
+        $report = $this->sync($ledger)->apply($this->hall, $this->device, [
+            $this->scan('a', 'T-2', -120, Direction::In, ScanOutcome::Admitted),
+            $this->scan('b', 'T-2', -60, Direction::Out, ScanOutcome::CheckedOut),
+        ], DeviceProfile::Kiosk);
+
+        self::assertSame([['id' => 'a', 'status' => 'rejected'], ['id' => 'b', 'status' => 'rejected']], $report->toArray());
+        self::assertSame([], $ledger->all());
+    }
+
+    public function testAScannerJournalAndOneWithoutProfileHaveTheirExitsRecorded(): void
+    {
+        foreach ([DeviceProfile::Scanner, null] as $profile) {
+            $ledger = new InMemoryCheckInLedger();
+            $report = $this->sync($ledger)->apply($this->hall, $this->device, [
+                $this->scan('a', 'T-2', -120, Direction::In, ScanOutcome::Admitted),
+                $this->scan('b', 'T-2', -60, Direction::Out, ScanOutcome::CheckedOut),
+            ], $profile);
+
+            self::assertSame(2, $report->count(SyncStatus::Recorded), $profile instanceof DeviceProfile ? $profile->value : 'none');
+            self::assertFalse($ledger->attendance('T-2')->inside);
+        }
     }
 
     public function testThePolicyDecidesAtTheInstantOfTheScan(): void

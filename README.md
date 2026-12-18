@@ -1,5 +1,7 @@
 # phil/checkin
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/checkin/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/checkin)
+
 **The check-in of an event or a venue: a code read at a door, decided at once, recorded once, online or offline.**
 
 phil/checkin is the core every kind of check-in shares. A device of the staff reads a code at a checkpoint — a door,
@@ -73,6 +75,8 @@ if (ScanOutcome::Admitted === $result->outcome) {
 ## Requirements
 
 PHP 8.5 or later, the sodium extension, and `psr/clock`.
+
+`phil/ddd` 0.1, without a framework, gives the errors of the domain the `DomainError` an application catches them by.
 
 ## Contributing
 

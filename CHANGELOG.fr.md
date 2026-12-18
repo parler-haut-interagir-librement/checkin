@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dd31e88223060c19a34cb70f2d9dce2dc749197e8e284d79554910c74051db9 -->
+<!-- phil-dev source-sha256=d96533ef64ef29d6e190693e2189488a3185f01d9e32a9483863616bf45e7f66 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,39 @@
 Tous les changements notables de `phil/checkin` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-18
+
+### Ajouté
+
+- `Offline\SyncReport::recorded()` : les inscriptions que la synchronisation a écrites, `Recorded` et `Conflict`, dans
+  l'ordre appliqué, et `SyncReport::add()` prend l'inscription écrite pour une lecture comme troisième argument.
+- `DeviceProfile` (`Kiosk`, `Scanner`, `Desk`) et `DeviceAction` (`CheckIn`, `CheckOut`, `WorkOffline`, `ShowHolder`,
+  `SearchByName`) : le genre d'appareil qui enregistre, avec la liste fermée de ce qu'il peut faire ; `actions()`,
+  `allows()` et `DeviceAction::scan()`.
+- `Offline\OfflineSync::apply()` prend le profil de l'appareil en quatrième argument facultatif, et rejette les lectures
+  qu'il ne permet pas.
+
+### Modifié
+
+- Exige `phil/ddd` 0.1, le vocabulaire commun des bibliothèques et des bundles qui modélisent un domaine.
+  `InvalidCheckin` implémente `Phil\Ddd\Exception\DomainError` : une application l'attrape avec les autres erreurs du
+  domaine d'un seul `catch`. `InvalidOfflineBatch`, `ManifestTooLarge`, `WeakManifestCodes` et `LedgerContention`, un
+  lot mal formé, des limites du catalogue et une contention du registre, restent tels quels.
+
+### Sécurité
+
+- Ce qui suit une synchronisation peut lire les inscriptions écrites plutôt que les lectures envoyées. Un journal peut
+  répéter un identifiant pour une autre lecture : le rapport nomme alors cet identifiant deux fois, et une application
+  qui rapprocherait ses états des lectures par identifiant pourrait publier une lecture jamais inscrite, ou manquer celle
+  qui l'a été.
+- Les profils d'appareil ferment la liste de ce qu'un appareil peut faire, d'après la CVE-2026-131166 de pretix, où une
+  borne pouvait chercher les participants par nom : un `Kiosk` fait entrer par le code, en ligne, et rien d'autre — ni
+  sortie, ni manifeste, ni libellé, ni recherche par nom ; seul un `Desk` cherche par nom. Un journal envoyé sous un
+  profil qui ne travaille pas hors ligne est rejeté en entier.
+- Testé d'après la CVE-2026-127138 de pretix, une révocation contournée hors ligne : un titre d'accès révoqué reste dans
+  le manifeste, marqué révoqué, et en est refusé une fois le réseau coupé ; une admission faite hors ligne sur un
+  manifeste plus ancien que la révocation est inscrite avec `Revoked` comme conflit.
 
 ## 0.2.0-alpha - 2026-12-15
 
