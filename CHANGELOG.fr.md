@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d96533ef64ef29d6e190693e2189488a3185f01d9e32a9483863616bf45e7f66 -->
+<!-- phil-dev source-sha256=c852640b282291fdfe224203dccaa3ec83ce5b66204c59349ef73f84f84bedcc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/checkin` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.1-alpha - 2026-12-22
+
+### Corrigé
+
+- Un manifeste hors ligne dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en
+  a un : l'écart était d'une heure.
 
 ## 0.3.0-alpha - 2026-12-18
 
