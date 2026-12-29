@@ -6,6 +6,31 @@ All notable changes to `phil/checkin` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.0-alpha - 2026-12-29
+
+### Added
+
+- `ScanResult::$toConfirm`: the holder was let in while their presence was to verify. Nobody is held back: the desk warns
+  the team, who looks at who came in.
+
+### Changed
+
+- Anti-passback no longer refuses the entry of a holder whose presence is to verify. Entries used up are still refused.
+
+### Fixed
+
+- A holder who came back is no longer simply out when their exit, scanned offline at another door, is synchronised after
+  their return: `Attendance::$toVerify` is true, until the next scan made online. **A safety list that reads `inside`
+  alone still misses them: read `inside` or `toVerify`.** The library does not sort by the clocks of the devices.
+- Such an exit is recorded with `AlreadyAdmitted` as its conflict, and its status is `Conflict` rather than `Recorded`.
+- The exit of a holder whose presence is to verify is `CheckedOut`, no longer refused as `NotInside`.
+- `Attendance::$lastEntryAt` is the latest entry, no longer the last one synchronised, in `InMemoryCheckInLedger` too.
+- A holder inside whose exit is refused, their credential revoked or the door not theirs, is `toVerify` as well: they may
+  have left all the same.
+- `Attendance::restore()` takes four more optional arguments, `lastExitAt`, `turnedAwayAt`, `lastOffline` and
+  `exitRefusedAt`: a ledger of your own that leaves them out never has a presence to verify. An entry of the offline
+  manifest ends with `toVerify`.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Fixed

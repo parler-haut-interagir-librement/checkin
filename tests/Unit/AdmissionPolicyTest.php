@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Checkin\Tests\Unit;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Checkin\AdmissionPolicy;
 use Phil\Checkin\Attendance;
@@ -122,5 +123,22 @@ final class AdmissionPolicyTest extends TestCase
     private function decide(Credential $credential, ?Attendance $attendance = null, Direction $direction = Direction::In, ?AdmissionPolicy $policy = null): ScanOutcome
     {
         return ($policy ?? new AdmissionPolicy())->decide($credential, $attendance ?? Attendance::none(), $this->hall, $direction, $this->now);
+    }
+
+    public function testAHolderWhosePresenceIsToVerifyMayCheckOutAndComeIn(): void
+    {
+        $toVerify = Attendance::restore(3, 2, false, $this->now, $this->now->sub(new DateInterval('PT10M')), null, true);
+        $unlimited = Credential::of('T-1', maxEntries: null);
+
+        self::assertSame(ScanOutcome::CheckedOut, $this->decide($unlimited, $toVerify, Direction::Out));
+        self::assertSame(ScanOutcome::Admitted, $this->decide($unlimited, $toVerify));
+    }
+
+    public function testAntiPassbackDoesNotHoldBackAHolderWhosePresenceIsToVerify(): void
+    {
+        $toVerify = Attendance::restore(1, 1, true, $this->now, exitRefusedAt: $this->now);
+
+        self::assertSame(ScanOutcome::Admitted, $this->decide(Credential::of('T-1', maxEntries: 2), $toVerify));
+        self::assertSame(ScanOutcome::AlreadyAdmitted, $this->decide(Credential::of('T-1', maxEntries: 1), $toVerify));
     }
 }

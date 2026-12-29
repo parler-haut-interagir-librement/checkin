@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0beba7a551ba2ce14c7c3b0edf19995a2184205fe55e605d3bf76da9dcd6d0d -->
+<!-- phil-dev source-sha256=3a4976cd0df580af68a3fbabc0e534ecbd12e200a652d4ccc6753775f290dc83 -->
 # Enregistrer les entrées
 
 ## Codes
@@ -34,11 +34,12 @@ l'instant, dans cet ordre :
 
 1. un titre révoqué donne `Revoked` ;
 2. un point de contrôle qu'il n'ouvre pas donne `WrongCheckpoint` ;
-3. une sortie donne `CheckedOut` quand le détenteur est à l'intérieur, `NotInside` sinon ;
+3. une sortie donne `CheckedOut` quand le détenteur est à l'intérieur ou que sa présence est
+   [à vérifier](#une-présence-à-vérifier), `NotInside` sinon ;
 4. une entrée avant l'ouverture, moins la fenêtre anticipée, donne `NotYetValid` ;
 5. une entrée après la fermeture donne `Expired` ;
-6. une entrée d'un détenteur déjà à l'intérieur sous anti-retour, ou d'un titre dont les entrées sont épuisées, donne
-   `AlreadyAdmitted` ;
+6. une entrée d'un détenteur déjà à l'intérieur sous anti-retour, sauf si sa présence est à vérifier, ou d'un titre
+   dont les entrées sont épuisées, donne `AlreadyAdmitted` ;
 7. toute autre entrée donne `Admitted`.
 
 `earlySeconds` (de 0 à 86 400, aucune par défaut) fait entrer les gens avant l'ouverture, quand les portes ouvrent tôt.
@@ -53,7 +54,31 @@ script suit le même ordre.
 
 `Attendance` est la situation d'un titre d'accès : ses `entries`, si son détenteur est `inside`, `lastEntryAt`, et une
 `version` qui compte les admissions et les sorties inscrites. Un enregistrement `Admitted` ajoute une entrée et place le
-détenteur à l'intérieur ; un enregistrement `CheckedOut` le fait sortir ; un refus ne change rien.
+détenteur à l'intérieur ; un enregistrement `CheckedOut` le fait sortir ; un refus ne change ni les
+entrées ni sa présence à l'intérieur.
+
+### Une présence à vérifier
+
+`inside` suit l'ordre dans lequel les passages ont été **inscrits**, et un journal tenu hors ligne peut arriver en
+retard : une personne entre, sort par une porte hors ligne, revient par une autre, et sa sortie n'est synchronisée
+qu'ensuite. Elle est sur le site, et `inside` est faux. `toVerify` est alors vrai : le dernier passage inscrit a été
+fait hors ligne, et l'heure des lectures le contredit. Il est vrai aussi quand son retour a été refusé `AlreadyAdmitted`
+avant l'arrivée de la sortie, et quand une entrée arrive après une sortie plus récente.
+
+Il est vrai aussi quand une personne à l'intérieur s'est vu refuser sa sortie, en ligne ou hors ligne, parce que son
+titre est révoqué ou n'ouvre pas cette porte : elle est peut-être partie quand même, et `exitRefusedAt` garde l'heure.
+Son entrée ou sa sortie suivante lève le doute ; un titre révoqué n'en a plus, et sa présence reste à vérifier.
+
+Personne n'est retenu pour ce doute : l'anti-retour laisse entrer une personne dont la présence est à vérifier, dans la
+limite de ses entrées, et `ScanResult::$toConfirm` est alors vrai, pour que le poste avertisse l'équipe, qui regarde qui
+est entré. Une lecture rejouée ne le redit pas.
+
+La librairie ne tranche pas en triant les lectures : l'horloge d'un appareil peut être fausse. Une liste tenue pour la
+sécurité des personnes sur un site garde toute personne `inside` **ou** `toVerify`, marquée « à vérifier », et l'équipe
+va voir. La lecture suivante faite en ligne lève le doute, dans un sens ou dans l'autre.
+
+Deux horloges qui ne s'accordent pas peuvent cacher la contradiction : quand la sortie est datée d'après le retour, rien
+ne dit qu'il y a quelque chose à vérifier. Gardez les appareils à l'heure du réseau.
 
 ## Les passes de plusieurs jours
 
